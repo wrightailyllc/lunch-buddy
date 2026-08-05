@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBF4E8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Lunch Buddy</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FBF4E8; --bg2:#F6ECDA; --dot:#EADCC3; --card:#FFFFFF; --ink:#42301F;
+  --muted:#A18B71; --line:#F0E4CE; --tile:#FBF4E8; --shadow:#F0E4CE;
+  --primary:#E8613C; --primary-deep:#C74B2B; --primary-soft:#FCE7DE;
+  --green:#7CA84E; --green-deep:#5C8636; --green-soft:#EDF3DF;
+  --yellow:#F2B93B; --yellow-soft:#FCF0D4; --danger:#C94F3D;
+}
+html[data-theme="dark"]{
+  --bg:#211913; --bg2:#2A211A; --dot:#2C231B; --card:#2E241C; --ink:#F6ECDD;
+  --muted:#A8907A; --line:#3E3226; --tile:#251D16; --shadow:#191310;
+  --primary:#F07850; --primary-deep:#A44227; --primary-soft:#45291E;
+  --green:#8FB863; --green-deep:#C2DB9A; --green-soft:#2C3320;
+  --yellow:#E9B54A; --yellow-soft:#3A2F1A; --danger:#E4694F;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --bg:#211913; --bg2:#2A211A; --dot:#2C231B; --card:#2E241C; --ink:#F6ECDD;
+    --muted:#A8907A; --line:#3E3226; --tile:#251D16; --shadow:#191310;
+    --primary:#F07850; --primary-deep:#A44227; --primary-soft:#45291E;
+    --green:#8FB863; --green-deep:#C2DB9A; --green-soft:#2C3320;
+    --yellow:#E9B54A; --yellow-soft:#3A2F1A; --danger:#E4694F;
+  }
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.4px);
+  background-size:24px 24px;
+  color:var(--ink); min-height:100dvh;
+}
+#app{max-width:600px;margin:0 auto;padding:0 16px 110px}
+.top{padding:20px 2px 12px}
+.logo{font-size:25px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:8px}
+.logo .em{display:inline-block;transform:rotate(-8deg);font-size:28px}
+.sub{color:var(--muted);font-size:13px;font-weight:600;margin-top:3px}
+.card{
+  background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;
+  box-shadow:0 3px 0 var(--shadow);margin-bottom:14px;
+  animation:pop .35s both;animation-delay:calc(var(--i,0)*45ms);
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.rowline{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.sect{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 6px 8px}
+.btn{
+  border:0;border-radius:999px;padding:13px 20px;font-weight:800;font-family:inherit;font-size:15px;
+  cursor:pointer;background:var(--primary);color:#fff;box-shadow:0 3px 0 var(--primary-deep);
+  transition:transform .12s, box-shadow .12s;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--primary-deep)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.small{padding:9px 14px;font-size:13px}
+.btn.wide{width:100%}
+.btn.dangertext{background:none;box-shadow:none;color:var(--danger);border:0}
+.iconbtn{
+  background:var(--tile);border:2px solid var(--line);border-radius:12px;min-width:38px;height:38px;
+  font-size:16px;cursor:pointer;color:var(--ink);font-family:inherit;font-weight:800;
+  transition:transform .12s;
+}
+.iconbtn:active{transform:scale(.92)}
+.daytitle{font-weight:800;font-size:17px}
+.daydate{color:var(--muted);font-size:13px;font-weight:700}
+.badge{background:var(--yellow-soft);color:var(--ink);border:2px solid var(--yellow);font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.slots{margin-top:6px}
+.slot{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:2px dashed var(--line);cursor:pointer}
+.slot:last-child{border-bottom:0}
+.tile{width:42px;height:42px;border-radius:14px;background:var(--tile);border:2px solid var(--line);display:grid;place-items:center;font-size:22px;flex:none}
+.slot .meta{min-width:0}
+.slot .cat{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:800}
+.slot .name{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .swap{margin-left:auto;color:var(--muted);font-size:15px;flex:none}
+.slot.empty .name{color:var(--muted);font-weight:600}
+.slot.empty .tile{opacity:.55;filter:grayscale(.4)}
+.hintchip{
+  margin-top:10px;background:var(--green-soft);color:var(--green-deep);border:2px dashed var(--green);
+  border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;
+}
+.emptyday{color:var(--muted);font-weight:600;font-size:14px;padding:6px 0 12px}
+.weeknav{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.weeknav .wlabel{font-weight:800;font-size:16px;flex:1;text-align:center}
+.linkbtn{background:none;border:0;color:var(--primary);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;padding:4px}
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:2px solid var(--line);
+}
+.tabbar .inner{max-width:600px;margin:0 auto;display:flex;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+.tab{background:none;border:0;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;color:var(--muted);cursor:pointer;padding:6px 12px;border-radius:14px}
+.tab.active{color:var(--primary);background:var(--primary-soft)}
+.tab .em{font-size:21px}
+#overlay{position:fixed;inset:0;z-index:40;display:none}
+#overlay.open{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(35,22,10,.5);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;background:var(--card);
+  border-radius:26px 26px 0 0;border:2px solid var(--line);border-bottom:0;
+  padding:10px 18px calc(26px + env(safe-area-inset-bottom));max-height:84dvh;overflow:auto;
+  animation:up .28s cubic-bezier(.2,.9,.3,1.05);
+}
+@keyframes up{from{transform:translateY(70px);opacity:.4}}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 12px}
+.sheettitle{font-weight:800;font-size:18px;margin:2px 2px 10px}
+.pickrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2px dashed var(--line);cursor:pointer;border-radius:10px}
+.pickrow:last-child{border-bottom:0}
+.pickrow .name{font-weight:700;font-size:15px}
+.pickrow .mark{margin-left:auto;color:var(--green);font-weight:800}
+#toast{
+  position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);
+  padding:11px 20px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:60;max-width:88vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.switch{width:48px;height:29px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;transition:.2s;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on{background:var(--green)}
+.switch.on::after{left:22px}
+.setrow{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:2px dashed var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow .meta{flex:1;min-width:0}
+.setrow .t{font-weight:800;font-size:15px}
+.setrow .d{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px;cursor:pointer;color:var(--muted);font-family:inherit}
+.chip.on{background:var(--green-soft);border-color:var(--green);color:var(--green-deep)}
+.chip.primaryon{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.08em;padding:4px 0}
+.cell{aspect-ratio:.92;border-radius:14px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-weight:800;font-size:12px;color:var(--muted);font-family:inherit;padding:0}
+.cell .em{font-size:16px;line-height:1}
+.cell.blank{border:0;background:none;cursor:default;box-shadow:none}
+.cell.today{border-color:var(--yellow);background:var(--yellow-soft);color:var(--ink)}
+.cell.planned{color:var(--ink)}
+.gitem{display:flex;align-items:center;gap:11px;padding:9px 2px;border-bottom:2px dashed var(--line)}
+.gitem:last-child{border-bottom:0}
+.gcheck{width:27px;height:27px;border-radius:9px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;font-size:14px;flex:none;color:var(--green);padding:0}
+.gitem.done .gcheck{background:var(--green-soft);border-color:var(--green)}
+.gitem .gname{font-weight:700;font-size:15px;flex:1;min-width:0}
+.gitem.done .gname{text-decoration:line-through;color:var(--muted)}
+.gitem .del{background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:4px}
+.storehead{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 2px 2px;display:flex;align-items:center;gap:6px}
+.caption{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:8px;line-height:1.45}
+.frow{display:flex;align-items:center;gap:11px;padding:8px 2px;border-bottom:2px dashed var(--line)}
+.frow:last-child{border-bottom:0}
+.frow .meta{flex:1;min-width:0;cursor:pointer}
+.frow .name{font-weight:700;font-size:15px}
+.frow .storetag{color:var(--muted);font-size:11.5px;font-weight:700}
+.frow.paused .name{color:var(--muted);text-decoration:line-through}
+.starbtn{background:none;border:0;font-size:19px;cursor:pointer;padding:4px;filter:grayscale(1);opacity:.4;transition:.15s}
+.starbtn.on{filter:none;opacity:1;transform:scale(1.08)}
+input[type=text],select{
+  font-family:inherit;font-size:15px;font-weight:700;padding:12px 13px;border-radius:14px;
+  border:2px solid var(--line);background:var(--bg2);color:var(--ink);width:100%;outline:none;
+}
+input[type=text]:focus,select:focus{border-color:var(--primary)}
+label.flabel{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+input[type=range]{width:100%;accent-color:var(--primary);margin:12px 0 4px}
+.gform{display:flex;gap:8px;margin-top:12px}
+.gform input{flex:1}
+.gform select{width:110px;flex:none}
+.footer{color:var(--muted);text-align:center;font-size:12.5px;font-weight:700;padding:18px 0 6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo"><span class="em">🥪</span> Lunch Buddy</div>
+    <div class="sub" id="tagline">School lunches, sorted 🎒</div>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="tabbar"><div class="inner" id="tabs"></div></nav>
+<div id="overlay"><div class="backdrop" data-action="closeSheet"></div><div class="sheet"><div class="grab"></div><div id="sheetbody"></div></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* Single-user local app. All templating goes through esc() for every piece of
+   user-editable data (names, emoji, stores) before touching innerHTML. */
+var KEY = "lunchBuddy.v1";
+var STORES = ["Trader Joe's","Publix","Costco","Walmart","Other"];
+var CATS = [
+  {id:"main",   label:"Main",   plural:"Mains",   emoji:"🍱"},
+  {id:"veggie", label:"Veggie", plural:"Veggies", emoji:"🥦"},
+  {id:"fruit",  label:"Fruit",  plural:"Fruits",  emoji:"🍓"},
+  {id:"snack",  label:"Snack",  plural:"Snacks",  emoji:"🥨"},
+  {id:"dessert",label:"Treat",  plural:"Treats",  emoji:"🍬"}
+];
+var DAYFULL = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+var DAYSHORT = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function F(id,name,cat,emoji,protein,store,idea){
+  return {id:id,name:name,cat:cat,emoji:emoji,protein:!!protein,store:store||"Other",
+          fav:false,active:!idea,stocked:false,idea:!!idea};
+}
+function seedFoods(){ return [
+  /* Ally's mains */
+  F("annies-mac","Annie's Mac & Cheese","main","🧀",false,"Costco"),
+  F("chicken-ramen","Chicken Ramen","main","🍜",false,"Walmart"),
+  F("rice-chicken","White Rice & Chicken","main","🍚",true,"Publix"),
+  F("mini-burgers","Mini Burgers","main","🍔",true,"Costco"),
+  F("pb-sandwich","Peanut Butter Sandwich","main","🥪",true,"Publix"),
+  F("lunchable","Homemade Lunchable","main","🍱",true,"Publix"),
+  F("pesto-pasta","Pesto Pasta","main","🍝",false,"Trader Joe's"),
+  F("nuggets","Chicken Nuggets","main","🍗",true,"Costco"),
+  F("hot-dogs","Hot Dogs","main","🌭",true,"Publix"),
+  F("salad-main","Salad","main","🥗",false,"Publix"),
+  /* veggies */
+  F("baby-carrots","Baby Carrots","veggie","🥕",false,"Costco"),
+  F("cucumbers","Cucumbers","veggie","🥒",false,"Publix"),
+  F("pickles","Pickles","veggie","🫙",false,"Trader Joe's"),
+  F("celery","Celery","veggie","🌿",false,"Publix"),
+  F("salad-greens","Salad Greens","veggie","🥬",false,"Trader Joe's"),
+  F("cherry-tomatoes","Cherry Tomatoes","veggie","🍅",false,"Costco"),
+  /* fruits */
+  F("apples","Apples","fruit","🍎",false,"Costco"),
+  F("strawberries","Strawberries","fruit","🍓",false,"Publix"),
+  F("raspberries","Raspberries","fruit","🍒",false,"Costco"),
+  F("mandarins","Mandarin Oranges","fruit","🍊",false,"Costco"),
+  F("grapes","Green Grapes (seedless)","fruit","🍇",false,"Publix"),
+  /* snacks */
+  F("cheese-sticks","Cheese Sticks","snack","🧀",true,"Costco"),
+  F("simple-mills","Simple Mills Crackers (Sea Salt)","snack","🍘",false,"Publix"),
+  F("pretzels","Pretzels","snack","🥨",false,"Trader Joe's"),
+  F("animal-crackers","Animal Crackers","snack","🍪",false,"Costco"),
+  F("simply-cheetos","Simply Cheetos","snack","🍟",false,"Walmart"),
+  F("corn-puffs","Corn Puffs (TJ's)","snack","🌽",false,"Trader Joe's"),
+  /* treats */
+  F("annies-gummies","Annie's Lego Gummies","dessert","🧱",false,"Publix"),
+  F("gummy-bears","Organic Gummy Bears","dessert","🐻",false,"Costco"),
+  /* ideas — off until Ally turns them on */
+  F("turkey-rollups","Turkey & Cheese Roll-Ups","main","🌯",true,"Publix",true),
+  F("quesadilla","Cheese Quesadilla","main","🫓",true,"Walmart",true),
+  F("meatballs","Mini Meatballs","main","🧆",true,"Costco",true),
+  F("bagel-cc","Bagel & Cream Cheese","main","🥯",false,"Publix",true),
+  F("sunbutter","SunButter Sandwich","main","🥪",true,"Trader Joe's",true),
+  F("snap-peas","Snap Peas","veggie","🫛",false,"Trader Joe's",true),
+  F("bell-peppers","Bell Pepper Strips","veggie","🫑",false,"Publix",true),
+  F("broccoli","Broccoli Trees","veggie","🥦",false,"Costco",true),
+  F("blueberries","Blueberries","fruit","🫐",false,"Costco",true),
+  F("banana","Banana","fruit","🍌",false,"Publix",true),
+  F("watermelon","Watermelon Cubes","fruit","🍉",false,"Publix",true),
+  F("applesauce","Applesauce Pouch","fruit","🧃",false,"Costco",true),
+  F("popcorn","Popcorn","snack","🍿",false,"Trader Joe's",true),
+  F("veggie-straws","Veggie Straws","snack","🥔",false,"Costco",true),
+  F("yumearth","YumEarth Fruit Snacks","dessert","🍬",false,"Walmart",true),
+  F("choc-raisins","Chocolate-Covered Raisins","dessert","🍫",false,"Trader Joe's",true),
+  F("fruit-leather","Fruit Leather (TJ's)","dessert","🥭",false,"Trader Joe's",true)
+];}
+function defaultState(){
+  return {v:1, foods:seedFoods(), plans:{}, grocery:[],
+    settings:{days:[0,1,2,3,4], repeatGap:2, preferProtein:true, cheeseHint:true,
+              includeSnack:true, includeDessert:true, theme:"auto"}};
+}
+
+/* ---------- state ---------- */
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.v===1 && Array.isArray(s.foods)) return s; }
+  }catch(e){}
+  return defaultState();
+}
+var S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return String(n).padStart(2,"0"); }
+function fmt(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseD(s){ return new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)); }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function monday(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+function todayStr(){ return fmt(new Date()); }
+function food(id){ for(var i=0;i<S.foods.length;i++) if(S.foods[i].id===id) return S.foods[i]; return null; }
+function cat(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return CATS[0]; }
+function uid(){ return "x"+Math.random().toString(36).slice(2,10); }
+function activePool(catId){ return S.foods.filter(function(f){ return f.cat===catId && f.active && !f.idea; }); }
+function slotsFor(){
+  var s=["main","veggie","fruit"];
+  if(S.settings.includeSnack) s.push("snack");
+  if(S.settings.includeDessert) s.push("dessert");
+  return s;
+}
+function toast(msg){
+  var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("show"); },2200);
+}
+
+/* ---------- rotation engine ---------- */
+function recentIds(catId, dateStr, gap){
+  var d=parseD(dateStr), ids={};
+  for(var i=1;i<=gap;i++){
+    [-i,i].forEach(function(off){
+      var p=S.plans[fmt(addDays(d,off))];
+      if(p && p[catId]) ids[p[catId]]=true;
+    });
+  }
+  return ids;
+}
+function pickFood(catId, dateStr, excludeId){
+  var pool=activePool(catId);
+  if(!pool.length) return null;
+  var gap = catId==="main" ? S.settings.repeatGap : 1;
+  var rec = gap>0 ? recentIds(catId,dateStr,gap) : {};
+  if(excludeId) rec[excludeId]=true;
+  var fresh=pool.filter(function(f){ return !rec[f.id]; });
+  if(fresh.length) pool=fresh;
+  var weighted=pool.map(function(f){
+    var w=1;
+    if(f.fav) w*=2;
+    if(catId==="main" && S.settings.preferProtein && f.protein) w*=2;
+    return [f,w];
+  });
+  var total=weighted.reduce(function(a,p){ return a+p[1]; },0);
+  var r=Math.random()*total;
+  for(var i=0;i<weighted.length;i++){ r-=weighted[i][1]; if(r<=0) return weighted[i][0].id; }
+  return weighted[weighted.length-1][0].id;
+}
+function generateDay(dateStr){
+  var p={};
+  slotsFor().forEach(function(c){ var id=pickFood(c,dateStr); if(id) p[c]=id; });
+  S.plans[dateStr]=p;
+}
+
+/* ---------- app view state ---------- */
+var tabId="week";
+var weekStart=monday(new Date());
+var calDate=new Date(); calDate.setDate(1);
+var sheetState=null;
+
+/* ---------- shared renderers ---------- */
+function weekLabel(start){ return "Week of "+MONS[start.getMonth()]+" "+start.getDate(); }
+function dayCardHTML(dateStr, idx){
+  var p=S.plans[dateStr], d=parseD(dateStr);
+  var isToday=(dateStr===todayStr());
+  var h='<div class="card" style="--i:'+(idx||0)+'">';
+  h+='<div class="rowline spread">';
+  h+='<div><span class="daytitle">'+DAYFULL[(d.getDay()+6)%7]+'</span> ';
+  h+='<span class="daydate">'+MONS[d.getMonth()]+' '+d.getDate()+'</span> ';
+  if(isToday) h+='<span class="badge">Today</span>';
+  h+='</div><div class="rowline" style="gap:6px">';
+  h+='<button class="iconbtn" data-action="rerollDay" data-date="'+dateStr+'" title="New lunch">🎲</button>';
+  if(p) h+='<button class="iconbtn" data-action="clearDay" data-date="'+dateStr+'" title="Clear">✕</button>';
+  h+='</div></div>';
+  if(!p){
+    h+='<div class="emptyday">Nothing packed yet — roll the dice or tap a slot below.</div>';
+  }
+  h+='<div class="slots">';
+  slotsFor().forEach(function(cid){
+    var c=cat(cid), fid=p&&p[cid], f=fid?food(fid):null;
+    if(f){
+      h+='<div class="slot" data-action="openPicker" data-date="'+dateStr+'" data-cat="'+cid+'">';
+      h+='<div class="tile">'+esc(f.emoji)+'</div><div class="meta"><div class="cat">'+c.label+'</div>';
+      h+='<div class="name">'+esc(f.name)+(f.fav?" ⭐":"")+'</div></div><div class="swap">⇄</div></div>';
+    }else{
+      h+='<div class="slot empty" data-action="openPicker" data-date="'+dateStr+'" data-cat="'+cid+'">';
+      h+='<div class="tile">'+c.emoji+'</div><div class="meta"><div class="cat">'+c.label+'</div>';
+      h+='<div class="name">Tap to add</div></div><div class="swap">+</div></div>';
+    }
+  });
+  h+='</div>';
+  if(p && p.main && S.settings.cheeseHint){
+    var mf=food(p.main);
+    if(mf && !mf.protein) h+='<div class="hintchip">💪 Low-protein main — toss in a cheese stick</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+/* ---------- views ---------- */
+function renderWeek(){
+  var h='<div class="card" style="--i:0">';
+  h+='<div class="weeknav">';
+  h+='<button class="iconbtn" data-action="weekNav" data-dir="-1">‹</button>';
+  h+='<div class="wlabel">'+weekLabel(weekStart);
+  if(fmt(weekStart)!==fmt(monday(new Date()))) h+=' · <button class="linkbtn" data-action="weekToday">Today</button>';
+  h+='</div>';
+  h+='<button class="iconbtn" data-action="weekNav" data-dir="1">›</button>';
+  h+='</div>';
+  h+='<div class="rowline" style="gap:8px">';
+  h+='<button class="btn" style="flex:1" data-action="planWeek">✨ Plan this week</button>';
+  h+='<button class="iconbtn" style="height:47px;min-width:47px" data-action="copyWeek" title="Copy as text">📋</button>';
+  h+='</div></div>';
+  var days=S.settings.days.slice().sort(function(a,b){return a-b;});
+  days.forEach(function(di,i){
+    h+=dayCardHTML(fmt(addDays(weekStart,di)), i+1);
+  });
+  return h;
+}
+function renderCalendar(){
+  var y=calDate.getFullYear(), m=calDate.getMonth();
+  var h='<div class="card" style="--i:0">';
+  h+='<div class="weeknav">';
+  h+='<button class="iconbtn" data-action="calNav" data-dir="-1">‹</button>';
+  h+='<div class="wlabel">'+["January","February","March","April","May","June","July","August","September","October","November","December"][m]+' '+y+'</div>';
+  h+='<button class="iconbtn" data-action="calNav" data-dir="1">›</button>';
+  h+='</div>';
+  h+='<div class="cal">';
+  DAYSHORT.forEach(function(dn){ h+='<div class="dow">'+dn[0]+'</div>'; });
+  var first=new Date(y,m,1), lead=(first.getDay()+6)%7;
+  var dim=new Date(y,m+1,0).getDate();
+  for(var b=0;b<lead;b++) h+='<div class="cell blank"></div>';
+  for(var day=1;day<=dim;day++){
+    var ds=y+"-"+pad(m+1)+"-"+pad(day);
+    var p=S.plans[ds], cls="cell";
+    if(ds===todayStr()) cls+=" today";
+    if(p) cls+=" planned";
+    var em="";
+    if(p && p.main && food(p.main)) em='<span class="em">'+esc(food(p.main).emoji)+'</span>';
+    else if(p) em='<span class="em">🍱</span>';
+    h+='<button class="'+cls+'" data-action="openDay" data-date="'+ds+'">'+day+em+'</button>';
+  }
+  h+='</div><div class="caption">Tap any day to see or plan that lunch.</div></div>';
+  return h;
+}
+function renderGrocery(){
+  var h='<div class="card" style="--i:0">';
+  h+='<button class="btn wide" data-action="buildGrocery">🧾 Build list from this week</button>';
+  h+='<div class="caption">Adds everything planned for '+weekLabel(weekStart).toLowerCase()+' that isn’t marked in-stock in your pantry. Check items off as you shop — they’ll be marked in-stock automatically.</div>';
+  h+='</div>';
+  var todo=S.grocery.filter(function(g){return !g.done;}).length;
+  h+='<div class="card" style="--i:1">';
+  h+='<div class="rowline spread"><div class="daytitle">Shopping list</div>';
+  h+='<span class="daydate">'+(S.grocery.length? todo+" to buy":"empty")+'</span></div>';
+  if(!S.grocery.length){
+    h+='<div class="emptyday">Nothing here yet. Plan a week, then build your list!</div>';
+  }else{
+    var icons={"Trader Joe's":"🛍️","Publix":"🛒","Costco":"📦","Walmart":"🏬","Other":"🧺"};
+    STORES.forEach(function(st){
+      var items=S.grocery.filter(function(g){return (g.store||"Other")===st;});
+      if(!items.length) return;
+      h+='<div class="storehead">'+(icons[st]||"🧺")+' '+esc(st)+'</div>';
+      items.sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(g){
+        h+='<div class="gitem'+(g.done?" done":"")+'">';
+        h+='<button class="gcheck" data-action="gToggle" data-id="'+g.id+'">'+(g.done?"✓":"")+'</button>';
+        h+='<div class="gname">'+esc(g.name)+'</div>';
+        h+='<button class="del" data-action="gDelete" data-id="'+g.id+'">✕</button></div>';
+      });
+    });
+    h+='<div class="rowline" style="margin-top:14px;gap:8px">';
+    h+='<button class="btn ghost small" data-action="gClearDone">Clear checked</button>';
+    h+='<button class="btn ghost small" data-action="gClearAll">Clear all</button></div>';
+  }
+  h+='<form class="gform" id="gform"><input type="text" id="gname" placeholder="Add your own item…" autocomplete="off">';
+  h+='<select id="gstore">'+STORES.map(function(s){return '<option>'+esc(s)+'</option>';}).join("")+'</select>';
+  h+='<button class="btn small" type="submit">Add</button></form>';
+  h+='</div>';
+  return h;
+}
+function renderPantry(){
+  var h='<div class="card" style="--i:0"><div class="caption" style="margin:0">Your food library. ⭐ favorites show up more often in the rotation. The switch = “we have this at home” — stocked items stay off the grocery list.</div></div>';
+  var i=1;
+  CATS.forEach(function(c){
+    var act=S.foods.filter(function(f){return f.cat===c.id && f.active && !f.idea;});
+    var paused=S.foods.filter(function(f){return f.cat===c.id && !f.active && !f.idea;});
+    h+='<div class="sect">'+c.emoji+' '+c.plural+'</div><div class="card" style="--i:'+(i++)+'">';
+    act.sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(f){
+      h+='<div class="frow"><div class="tile" style="width:38px;height:38px;font-size:19px">'+esc(f.emoji)+'</div>';
+      h+='<div class="meta" data-action="editFood" data-id="'+f.id+'"><div class="name">'+esc(f.name)+'</div>';
+      h+='<div class="storetag">'+esc(f.store)+(f.cat==="main"&&f.protein?" · 💪 protein":"")+'</div></div>';
+      h+='<button class="starbtn'+(f.fav?" on":"")+'" data-action="toggleFav" data-id="'+f.id+'">⭐</button>';
+      h+='<button class="switch'+(f.stocked?" on":"")+'" data-action="toggleStock" data-id="'+f.id+'" title="In stock"></button></div>';
+    });
+    paused.forEach(function(f){
+      h+='<div class="frow paused"><div class="tile" style="width:38px;height:38px;font-size:19px;opacity:.5">'+esc(f.emoji)+'</div>';
+      h+='<div class="meta" data-action="editFood" data-id="'+f.id+'"><div class="name">'+esc(f.name)+'</div>';
+      h+='<div class="storetag">paused — out of the rotation</div></div>';
+      h+='<button class="btn ghost small" data-action="pauseFood" data-id="'+f.id+'">Resume</button></div>';
+    });
+    h+='<div style="margin-top:10px"><button class="btn ghost small" data-action="newFood" data-cat="'+c.id+'">+ Add a '+c.label.toLowerCase()+'</button></div>';
+    h+='</div>';
+  });
+  var ideas=S.foods.filter(function(f){return f.idea;});
+  if(ideas.length){
+    h+='<div class="sect">💡 Ideas to try</div><div class="card" style="--i:'+(i++)+'">';
+    h+='<div class="caption" style="margin:0 0 6px">Suggestions that fit your loosely-organic, TJ’s / Publix / Costco / Walmart style. Tap Add to put one in the rotation.</div>';
+    ideas.forEach(function(f){
+      var c=cat(f.cat);
+      h+='<div class="frow"><div class="tile" style="width:38px;height:38px;font-size:19px">'+esc(f.emoji)+'</div>';
+      h+='<div class="meta"><div class="name">'+esc(f.name)+'</div><div class="storetag">'+c.label+' · '+esc(f.store)+'</div></div>';
+      h+='<button class="btn ghost small" data-action="ideaAdd" data-id="'+f.id+'">Add</button></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function renderTune(){
+  var st=S.settings;
+  function swrow(key,title,desc){
+    return '<div class="setrow"><div class="meta"><div class="t">'+title+'</div><div class="d">'+desc+'</div></div>'+
+      '<button class="switch'+(st[key]?" on":"")+'" data-action="settingToggle" data-key="'+key+'"></button></div>';
+  }
+  var h='<div class="sect">📆 Packing days</div><div class="card" style="--i:0"><div class="chips">';
+  DAYSHORT.forEach(function(dn,idx){
+    h+='<button class="chip'+(st.days.indexOf(idx)>=0?" on":"")+'" data-action="dayChip" data-idx="'+idx+'">'+dn+'</button>';
+  });
+  h+='</div><div class="caption">Which days you pack lunches. “Plan this week” fills exactly these days.</div></div>';
+  var varyText=["Repeats are fine","A little variety","Balanced (recommended)","Lots of variety","Max variety"];
+  h+='<div class="sect">🎛️ Lunch formula</div><div class="card" style="--i:1">';
+  h+='<div class="setrow" style="display:block"><div class="t">Main-course variety</div>';
+  h+='<input type="range" min="0" max="4" step="1" value="'+st.repeatGap+'" data-action="varyRange">';
+  h+='<div class="d" id="varycap">'+varyText[st.repeatGap]+(st.repeatGap>0? " — same main won’t repeat within "+st.repeatGap+" day"+(st.repeatGap===1?"":"s"):"")+'</div></div>';
+  h+=swrow("preferProtein","Prefer protein mains","Chicken, burgers &amp; PB get picked more often");
+  h+=swrow("cheeseHint","Cheese-stick hint","Suggest one when the main is low on protein");
+  h+=swrow("includeSnack","Cracker / snack side","Pretzels, crackers, Cheetos &amp; co.");
+  h+=swrow("includeDessert","Dessert gummy","The gummy-or-candy situation 🍬");
+  h+='</div>';
+  h+='<div class="sect">🎨 Appearance</div><div class="card" style="--i:2"><div class="chips">';
+  [["auto","Auto"],["light","Light"],["dark","Dark"]].forEach(function(p){
+    h+='<button class="chip'+(st.theme===p[0]?" primaryon":"")+'" data-action="setTheme" data-theme="'+p[0]+'">'+p[1]+'</button>';
+  });
+  h+='</div></div>';
+  h+='<div class="sect">💾 Your data</div><div class="card" style="--i:3">';
+  h+='<div class="caption" style="margin:0 0 12px">Everything lives on this device. Export a backup to move to a new phone or computer.</div>';
+  h+='<div class="rowline" style="gap:8px;flex-wrap:wrap">';
+  h+='<button class="btn ghost small" data-action="exportData">⬇️ Export backup</button>';
+  h+='<button class="btn ghost small" data-action="importClick">⬆️ Import backup</button>';
+  h+='<input type="file" id="importfile" accept=".json,application/json" style="display:none">';
+  h+='<button class="btn dangertext small" data-action="resetData">Start over</button>';
+  h+='</div></div>';
+  h+='<div class="footer">Made with 🧡 for Ally · Lunch Buddy v1</div>';
+  return h;
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){ $("#sheetbody").innerHTML=html; $("#overlay").classList.add("open"); }
+function closeSheet(){ $("#overlay").classList.remove("open"); $("#sheetbody").innerHTML=""; sheetState=null; }
+function openPicker(dateStr,catId){
+  sheetState={type:"picker",date:dateStr,cat:catId};
+  var c=cat(catId), p=S.plans[dateStr], cur=p&&p[catId];
+  var h='<div class="sheettitle">Pick a '+c.label.toLowerCase()+' '+c.emoji+'</div>';
+  h+='<div class="rowline" style="gap:8px;margin-bottom:8px">';
+  h+='<button class="btn small" data-action="pickSurprise" data-date="'+dateStr+'" data-cat="'+catId+'">🎲 Surprise me</button>';
+  if(cur) h+='<button class="btn ghost small" data-action="pickRemove" data-date="'+dateStr+'" data-cat="'+catId+'">Remove</button>';
+  h+='</div>';
+  activePool(catId).sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(f){
+    h+='<div class="pickrow" data-action="pickThis" data-date="'+dateStr+'" data-cat="'+catId+'" data-id="'+f.id+'">';
+    h+='<div class="tile" style="width:38px;height:38px;font-size:19px">'+esc(f.emoji)+'</div>';
+    h+='<div class="name">'+esc(f.name)+(f.fav?" ⭐":"")+'</div>';
+    if(f.id===cur) h+='<div class="mark">✓</div>';
+    h+='</div>';
+  });
+  openSheet(h);
+}
+function openDaySheet(dateStr){
+  sheetState={type:"day",date:dateStr};
+  var d=parseD(dateStr);
+  var h='<div class="sheettitle">Lunch for '+MONS[d.getMonth()]+" "+d.getDate()+'</div>';
+  h+=dayCardHTML(dateStr,0);
+  openSheet(h);
+}
+function openFoodSheet(id,catId){
+  sheetState={type:"food",id:id,cat:catId};
+  var f=id?food(id):null;
+  var c=cat(f?f.cat:catId);
+  var h='<div class="sheettitle">'+(f?"Edit "+c.label.toLowerCase():"New "+c.label.toLowerCase()+" "+c.emoji)+'</div>';
+  h+='<label class="flabel">Name</label><input type="text" id="f-name" value="'+(f?esc(f.name):"")+'" placeholder="e.g. Turkey wrap">';
+  h+='<label class="flabel">Emoji</label><input type="text" id="f-emoji" value="'+(f?esc(f.emoji):c.emoji)+'" maxlength="4">';
+  h+='<label class="flabel">Where you buy it</label><select id="f-store">'+STORES.map(function(s){
+    return '<option'+((f?f.store:"")===s?" selected":"")+'>'+esc(s)+'</option>';}).join("")+'</select>';
+  if((f?f.cat:catId)==="main"){
+    h+='<div class="setrow" style="margin-top:10px"><div class="meta"><div class="t">Has protein 💪</div><div class="d">Counts toward the protein preference</div></div>';
+    h+='<button class="switch'+((f&&f.protein)?" on":"")+'" id="f-protein" type="button"></button></div>';
+  }
+  h+='<div class="rowline" style="gap:8px;margin-top:18px;flex-wrap:wrap">';
+  h+='<button class="btn" data-action="saveFood" data-id="'+(id||"")+'" data-cat="'+(f?f.cat:catId)+'">Save</button>';
+  if(f){
+    h+='<button class="btn ghost" data-action="pauseFood" data-id="'+id+'" data-close="1">'+(f.active?"Pause":"Resume")+'</button>';
+    h+='<button class="btn dangertext" data-action="deleteFood" data-id="'+id+'">Delete</button>';
+  }
+  h+='</div>';
+  openSheet(h);
+}
+
+/* ---------- top-level render ---------- */
+var TABS=[
+  {id:"week",   label:"Week",     em:"🍱"},
+  {id:"cal",    label:"Calendar", em:"📆"},
+  {id:"grocery",label:"Groceries",em:"🛒"},
+  {id:"pantry", label:"Pantry",   em:"🧺"},
+  {id:"tune",   label:"Tune",     em:"🎛️"}
+];
+var TAGS={week:"School lunches, sorted 🎒",cal:"The month at a glance",grocery:"Shop once, pack all week",pantry:"What’s in the kitchen",tune:"Make it yours"};
+function render(){
+  var v=$("#view");
+  if(tabId==="week") v.innerHTML=renderWeek();
+  else if(tabId==="cal") v.innerHTML=renderCalendar();
+  else if(tabId==="grocery") v.innerHTML=renderGrocery();
+  else if(tabId==="pantry") v.innerHTML=renderPantry();
+  else v.innerHTML=renderTune();
+  $("#tagline").textContent=TAGS[tabId];
+  $("#tabs").innerHTML=TABS.map(function(t){
+    return '<button class="tab'+(t.id===tabId?" active":"")+'" data-action="tab" data-tab="'+t.id+'"><span class="em">'+t.em+'</span>'+t.label+'</button>';
+  }).join("");
+}
+function refresh(){
+  render();
+  if(sheetState && sheetState.type==="day") openDaySheet(sheetState.date);
+}
+
+/* ---------- actions ---------- */
+var actions={
+  tab:function(d){ tabId=d.tab; window.scrollTo(0,0); render(); },
+  closeSheet:function(){ closeSheet(); },
+  weekNav:function(d){ weekStart=addDays(weekStart,7*(+d.dir)); render(); },
+  weekToday:function(){ weekStart=monday(new Date()); render(); },
+  planWeek:function(){
+    var targets=S.settings.days.map(function(i){ return fmt(addDays(weekStart,i)); });
+    var existing=targets.filter(function(t){ return S.plans[t]; });
+    if(existing.length && !confirm("Replace the "+existing.length+" lunch(es) already planned this week?")) return;
+    targets.forEach(generateDay);
+    save(); refresh(); toast("Week planned! 🎉");
+  },
+  rerollDay:function(d){ generateDay(d.date); save(); refresh(); },
+  clearDay:function(d){ delete S.plans[d.date]; save(); refresh(); },
+  copyWeek:function(){
+    var lines=["🥪 Lunch Buddy — "+weekLabel(weekStart)];
+    S.settings.days.slice().sort(function(a,b){return a-b;}).forEach(function(di){
+      var ds=fmt(addDays(weekStart,di)), p=S.plans[ds], dd=parseD(ds);
+      lines.push("");
+      lines.push(DAYFULL[(dd.getDay()+6)%7]+" "+MONS[dd.getMonth()]+" "+dd.getDate());
+      if(!p){ lines.push("  (not planned)"); return; }
+      slotsFor().forEach(function(cid){
+        var f=p[cid]&&food(p[cid]);
+        if(f) lines.push("  "+cat(cid).label+": "+f.name);
+      });
+    });
+    var txt=lines.join("\n");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("Week copied 📋"); },function(){ toast("Couldn't copy, sorry!"); });
+    }else toast("Copy isn't supported here");
+  },
+  openPicker:function(d){ openPicker(d.date,d.cat); },
+  pickThis:function(d){
+    if(!S.plans[d.date]) S.plans[d.date]={};
+    S.plans[d.date][d.cat]=d.id;
+    save(); closeSheet(); refresh();
+  },
+  pickSurprise:function(d){
+    var p=S.plans[d.date], curId=p&&p[d.cat];
+    var id=pickFood(d.cat,d.date,curId);
+    if(!id){ toast("No options in that category yet"); return; }
+    if(!S.plans[d.date]) S.plans[d.date]={};
+    S.plans[d.date][d.cat]=id;
+    save(); closeSheet(); refresh();
+  },
+  pickRemove:function(d){
+    var p=S.plans[d.date];
+    if(p){ delete p[d.cat]; if(!Object.keys(p).length) delete S.plans[d.date]; }
+    save(); closeSheet(); refresh();
+  },
+  calNav:function(d){ calDate=new Date(calDate.getFullYear(),calDate.getMonth()+(+d.dir),1); render(); },
+  openDay:function(d){ openDaySheet(d.date); },
+  buildGrocery:function(){
+    var need={}, added=0;
+    for(var i=0;i<7;i++){
+      var p=S.plans[fmt(addDays(weekStart,i))];
+      if(p) Object.keys(p).forEach(function(k){ need[p[k]]=true; });
+    }
+    Object.keys(need).forEach(function(fid){
+      var f=food(fid);
+      if(!f || f.stocked) return;
+      if(S.grocery.some(function(g){ return g.foodId===fid; })) return;
+      S.grocery.push({id:uid(),name:f.name,store:f.store,done:false,foodId:fid});
+      added++;
+    });
+    save(); render();
+    toast(added? added+" item"+(added===1?"":"s")+" added 🛒" : "Nothing new to add ✅");
+  },
+  gToggle:function(d){
+    var g=S.grocery.filter(function(x){return x.id===d.id;})[0];
+    if(!g) return;
+    g.done=!g.done;
+    if(g.foodId){ var f=food(g.foodId); if(f) f.stocked=g.done; }
+    save(); render();
+  },
+  gDelete:function(d){ S.grocery=S.grocery.filter(function(x){return x.id!==d.id;}); save(); render(); },
+  gClearDone:function(){ S.grocery=S.grocery.filter(function(g){return !g.done;}); save(); render(); },
+  gClearAll:function(){ if(confirm("Clear the whole shopping list?")){ S.grocery=[]; save(); render(); } },
+  toggleFav:function(d){ var f=food(d.id); if(f){ f.fav=!f.fav; save(); render(); } },
+  toggleStock:function(d){ var f=food(d.id); if(f){ f.stocked=!f.stocked; save(); render(); } },
+  editFood:function(d){ openFoodSheet(d.id,null); },
+  newFood:function(d){ openFoodSheet(null,d.cat); },
+  ideaAdd:function(d){ var f=food(d.id); if(f){ f.idea=false; f.active=true; save(); render(); toast(f.name+" joined the rotation 🎉"); } },
+  pauseFood:function(d){
+    var f=food(d.id); if(!f) return;
+    f.active=!f.active; save();
+    if(d.close){ closeSheet(); }
+    refresh();
+    toast(f.active? f.name+" is back in the rotation" : f.name+" paused");
+  },
+  saveFood:function(d){
+    var name=$("#f-name").value.trim();
+    if(!name){ toast("Give it a name first 🙂"); return; }
+    var emoji=$("#f-emoji").value.trim()||"🍽️";
+    var store=$("#f-store").value;
+    var protEl=$("#f-protein");
+    var prot=protEl? protEl.classList.contains("on") : false;
+    if(d.id){
+      var f=food(d.id);
+      if(f){ f.name=name; f.emoji=emoji; f.store=store; if(f.cat==="main") f.protein=prot; }
+    }else{
+      S.foods.push(F(uid(),name,d.cat,emoji,prot,store));
+    }
+    save(); closeSheet(); refresh(); toast("Saved ✅");
+  },
+  deleteFood:function(d){
+    var f=food(d.id); if(!f) return;
+    if(!confirm("Delete “"+f.name+"”? It will be removed from planned lunches too.")) return;
+    S.foods=S.foods.filter(function(x){return x.id!==d.id;});
+    Object.keys(S.plans).forEach(function(ds){
+      var p=S.plans[ds];
+      Object.keys(p).forEach(function(k){ if(p[k]===d.id) delete p[k]; });
+      if(!Object.keys(p).length) delete S.plans[ds];
+    });
+    S.grocery=S.grocery.filter(function(g){return g.foodId!==d.id;});
+    save(); closeSheet(); refresh(); toast("Deleted");
+  },
+  dayChip:function(d){
+    var idx=+d.idx, arr=S.settings.days, pos=arr.indexOf(idx);
+    if(pos>=0){
+      if(arr.length===1){ toast("Keep at least one packing day"); return; }
+      arr.splice(pos,1);
+    }else arr.push(idx);
+    arr.sort(function(a,b){return a-b;});
+    save(); render();
+  },
+  settingToggle:function(d){ S.settings[d.key]=!S.settings[d.key]; save(); render(); },
+  setTheme:function(d){ S.settings.theme=d.theme; applyTheme(); save(); render(); },
+  exportData:function(){
+    var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="LunchBuddy-Backup-"+todayStr()+".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Backup downloaded ⬇️");
+  },
+  importClick:function(){ $("#importfile").click(); },
+  resetData:function(){
+    if(!confirm("Erase everything — plans, pantry, list — and start fresh?")) return;
+    S=defaultState(); save(); applyTheme(); refresh(); toast("Fresh start 🌱");
+  }
+};
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var sw=e.target.closest("#f-protein");
+  if(sw){ sw.classList.toggle("on"); return; }
+  var el=e.target.closest("[data-action]");
+  if(!el) return;
+  var fn=actions[el.dataset.action];
+  if(fn){ e.preventDefault(); fn(el.dataset,el); }
+});
+document.addEventListener("input",function(e){
+  var el=e.target.closest('[data-action="varyRange"]');
+  if(!el) return;
+  var v=+el.value;
+  S.settings.repeatGap=v; save();
+  var varyText=["Repeats are fine","A little variety","Balanced (recommended)","Lots of variety","Max variety"];
+  var capEl=$("#varycap");
+  if(capEl) capEl.textContent=varyText[v]+(v>0? " — same main won’t repeat within "+v+" day"+(v===1?"":"s"):"");
+});
+document.addEventListener("submit",function(e){
+  if(e.target.id!=="gform") return;
+  e.preventDefault();
+  var name=$("#gname").value.trim();
+  if(!name) return;
+  S.grocery.push({id:uid(),name:name,store:$("#gstore").value,done:false,foodId:null});
+  save(); render();
+  toast("Added to the list");
+});
+document.addEventListener("change",function(e){
+  if(e.target.id!=="importfile") return;
+  var file=e.target.files[0];
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var obj=JSON.parse(reader.result);
+      if(obj && obj.v===1 && Array.isArray(obj.foods)){
+        S=obj; save(); applyTheme(); refresh(); toast("Backup restored ✅");
+      }else toast("That doesn't look like a Lunch Buddy backup");
+    }catch(err){ toast("Couldn't read that file"); }
+  };
+  reader.readAsText(file);
+  e.target.value="";
+});
+
+/* ---------- boot ---------- */
+function applyTheme(){
+  var t=S.settings.theme;
+  if(t==="auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",t);
+}
+applyTheme();
+render();
+/* offline support when hosted over https (no-op from file:// or hosts without sw.js) */
+if(location.protocol==="https:" && "serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>
